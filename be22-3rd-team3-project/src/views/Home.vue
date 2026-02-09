@@ -1,0 +1,799 @@
+<template>
+  <div class="home-page">
+    <!-- 배경 레이어 -->
+    <div class="background-layer" :class="{ 'worldcup-active': isWorldcupHover, 'quiz-active': isQuizHover }"></div>
+    
+    <!-- 심플한 Hero 섹션 -->
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero-title">
+          이상형 월드컵 & 퀴즈
+        </h1>
+        <p class="hero-subtitle">
+          나만의 선택을 해보세요
+        </p>
+        
+        <!-- 간결한 게임 버튼 -->
+        <div class="game-buttons">
+          <div 
+            class="game-button btn-worldcup"
+            :class="{ expanding: expandingButton === 'worldcup' }"
+            @mouseenter="isWorldcupHover = true"
+            @mouseleave="isWorldcupHover = false"
+            @click="navigateTo('/worldcup', 'worldcup', $event)"
+          >
+            <img src="/trophy-icon.png" alt="trophy" class="icon icon-image" />
+            <span class="text">월드컵</span>
+          </div>
+          
+          <div 
+            class="game-button btn-quiz"
+            :class="{ expanding: expandingButton === 'quiz' }"
+            @mouseenter="isQuizHover = true"
+            @mouseleave="isQuizHover = false"
+            @click="navigateTo('/quiz', 'quiz', $event)"
+          >
+            <img src="/quiz-icon.png" alt="quiz" class="icon icon-image" />
+            <span class="text">퀴즈</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 인기 콘텐츠 -->
+    <section class="popular" v-if="popularWorldcups.length > 0 || popularQuizzes.length > 0">
+      <div class="container">
+        <h2 class="section-title fade-in-section">인기 콘텐츠</h2>
+        
+        <div v-if="popularWorldcups.length > 0" class="content-section">
+          <h3 class="subsection-title fade-in-section">
+            <img src="/trophy-icon.png" alt="trophy" class="section-icon" />
+            인기 월드컵 보기
+          </h3>
+          <div class="content-grid">
+            <router-link 
+              v-for="(worldcup, index) in popularWorldcups" 
+              :key="worldcup.id"
+              :to="`/worldcup/${worldcup.id}`"
+              class="content-card fade-in-section"
+              :style="{ transitionDelay: `${index * 0.1}s` }"
+            >
+              <div class="card-header">
+                <h4>{{ worldcup.title }}</h4>
+                <span class="play-count">👥 {{ worldcup.playCount || 0 }}</span>
+              </div>
+              <p class="card-desc">{{ worldcup.description }}</p>
+            </router-link>
+          </div>
+        </div>
+
+        <div v-if="popularQuizzes.length > 0" class="content-section">
+          <h3 class="subsection-title fade-in-section">
+            <img src="/quiz-icon.png" alt="quiz" class="section-icon" />
+            인기 퀴즈 풀어보기
+          </h3>
+          <div class="content-grid">
+            <router-link 
+              v-for="(quiz, index) in popularQuizzes" 
+              :key="quiz.id"
+              :to="`/quiz/${quiz.id}/play`"
+              class="content-card fade-in-section"
+              :style="{ transitionDelay: `${index * 0.1}s` }"
+            >
+              <div class="card-header">
+                <h4>{{ quiz.title }}</h4>
+                <span class="play-count">👥 {{ quiz.playCount || 0 }}</span>
+              </div>
+              <p class="card-desc">{{ quiz.description }}</p>
+            </router-link>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 주요 기능 -->
+    <section class="features">
+      <div class="container">
+        <h2 class="section-title fade-in-section">주요 기능</h2>
+        <div class="features-grid">
+          <!-- 1. 트로피 - 빵빠레 -->
+          <div class="feature-card fade-in-section trophy-card" style="transition-delay: 0s">
+            <div class="trophy-confetti-container">
+              <span class="mini-confetti" v-for="i in 15" :key="i" :style="{ '--i': i }"></span>
+            </div>
+            <div class="feature-icon">🏆</div>
+            <h3>이상형 월드컵</h3>
+            <p>32강부터 시작하는 토너먼트 방식으로 나만의 이상형을 찾아보세요</p>
+          </div>
+          
+          <!-- 2. 차트 - 위아래 움직임 -->
+          <div class="feature-card fade-in-section chart-card" style="transition-delay: 0.1s">
+            <!-- <div class="chart-animation">
+              <span class="chart-bar" v-for="i in 5" :key="i" :style="{ '--i': i }">📊</span>
+            </div> -->
+            <div class="feature-icon">
+              <img src="/chart-icon.png" alt="chart" class="icon-image" />
+            </div>
+            <h3>실시간 랭킹</h3>
+            <p>다른 사람들의 선택과 비교하고 인기 순위를 확인하세요</p>
+          </div>
+          
+          <!-- 3. 타임어택 퀴즈 - 호버 시 GIF 전환 -->
+          <div class="feature-card fade-in-section timer-card" style="transition-delay: 0.2s">
+            <div class="feature-icon">
+              <img src="/timer-icon.png" alt="timer" class="icon-image timer-static" />
+              <img src="/timer-animated.gif" alt="timer animated" class="icon-image timer-animated" />
+            </div>
+            <h3>타임어택 퀴즈</h3>
+            <p>제한 시간 내에 퀴즈를 풀고 점수를 겨뤄보세요</p>
+          </div>
+          
+          <!-- 4. 반짝반짝 -->
+          <div class="feature-card fade-in-section sparkle-card" style="transition-delay: 0.3s">
+            <!-- <div class="sparkle-animation">
+              <span class="sparkle" v-for="i in 8" :key="i" :style="{ '--i': i }">✨</span>
+            </div> -->
+            <div class="feature-icon">
+              <img src="/star-icon.png" alt="star" class="icon-image" />
+            </div>
+            <h3>나만의 콘텐츠</h3>
+            <p>직접 월드컵과 퀴즈를 만들어 공유할 수 있어요</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { worldcupApi } from '@/api/worldcupApi'
+import { quizApi } from '@/api/quizApi'
+import { useTransitionStore } from '@/stores/transition'
+
+const router = useRouter()
+const transitionStore = useTransitionStore()
+
+const popularWorldcups = ref([])
+const popularQuizzes = ref([])
+const isWorldcupHover = ref(false)
+const isQuizHover = ref(false)
+const expandingButton = ref(null)  // 확대 중인 버튼 추적
+
+const navigateTo = (path, buttonType, event) => {
+  // 버튼의 현재 위치 계산
+  const button = event.currentTarget
+  const rect = button.getBoundingClientRect()
+  
+  // 버튼의 중심 좌표
+  const buttonCenterX = rect.left + rect.width / 2
+  const buttonCenterY = rect.top + rect.height / 2
+  
+  // CSS 변수로 버튼 위치 저장
+  button.style.setProperty('--button-x', `${buttonCenterX}px`)
+  button.style.setProperty('--button-y', `${buttonCenterY}px`)
+  
+  // 버튼 색상에 맞게 body 배경색 미리 설정 (흰 배경 방지)
+  const bgColor = buttonType === 'worldcup' ? '#FFB3D9' : '#D4BBFF'
+  document.body.style.backgroundColor = bgColor
+  
+  // 버튼 확대 시작
+  expandingButton.value = buttonType
+  
+  // 300ms 후 페이지 전환
+  setTimeout(() => {
+    router.push(path)
+    // 페이지 전환 후 상태 초기화 및 body 배경색 제거 (페이지 자체 배경색 사용)
+    setTimeout(() => {
+      expandingButton.value = null
+      document.body.style.backgroundColor = ''  // 원래대로 복원
+    }, 100)
+  }, 300)
+}
+
+onMounted(async () => {
+  try {
+    const [worldcupsRes, quizzesRes] = await Promise.all([
+      worldcupApi.getWorldcups({ _sort: 'playCount', _order: 'desc', _limit: 3 }),
+      quizApi.getQuizzes({ _sort: 'playCount', _order: 'desc', _limit: 3 })
+    ])
+    popularWorldcups.value = worldcupsRes.data
+    popularQuizzes.value = quizzesRes.data
+  } catch (error) {
+    console.error('Failed to load popular content:', error)
+  }
+
+  // 스크롤 애니메이션 Intersection Observer
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible')
+      }
+    })
+  }, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  })
+
+  // 모든 애니메이션 대상 요소 관찰
+  const animatedElements = document.querySelectorAll('.fade-in-section')
+  animatedElements.forEach(el => observer.observe(el))
+})
+</script>
+
+<style scoped>
+.home-page {
+  position: relative;
+  min-height: 100vh;
+}
+
+/* 배경 레이어 */
+.background-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F8F8F8 100%);
+  z-index: 0;  /* -1 → 0으로 변경하여 body 배경 위에 표시 */
+  overflow: hidden;
+}
+
+/* 물결 효과용 ::before pseudo-element */
+.background-layer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 2s ease;
+  background-size: 200% 100%;  /* 가로 방향으로 2배 크기 */
+  background-position: 0% 0%;  /* 초기 위치: 왼쪽 */
+}
+
+/* 월드컵 호버: 왼쪽에서 분홍색 물결 */
+.background-layer.worldcup-active::before {
+  opacity: 1;
+  background: linear-gradient(90deg,
+    #FFB3D9 0%,                  /* 분홍색으로 시작 */
+    #FFB3D9 50%,                 /* 분홍색 유지 */
+    rgba(255, 179, 217, 0) 100%  /* 투명하게 끝 */
+  );
+  animation: waveWorldcup 5s ease-out forwards;  /* 5초 동안 한 번 실행 후 유지 */
+}
+
+/* 퀴즈 호버: 오른쪽에서 보라색 물결 */
+.background-layer.quiz-active::before {
+  opacity: 1;
+  background: linear-gradient(90deg,
+    rgba(212, 187, 255, 0) 0%,   /* 투명으로 시작 */
+    #D4BBFF 50%,                 /* 보라색 유지 */
+    #D4BBFF 100%                 /* 보라색으로 끝 */
+  );
+  animation: waveQuiz 5s ease-out forwards;  /* 5초 동안 한 번 실행 후 유지 */
+}
+
+/* 월드컵 물결: 왼쪽에서 오른쪽으로 흐르며 화면 채우기 */
+@keyframes waveWorldcup {
+  0% { 
+    background-position: -100% 0%;  /* 왼쪽 밖에서 시작 */
+  }
+  100% { 
+    background-position: 0% 0%;     /* 화면 전체를 채우며 종료 */
+  }
+}
+
+/* 퀴즈 물결: 오른쪽에서 왼쪽으로 흐르며 화면 채우기 */
+@keyframes waveQuiz {
+  0% { 
+    background-position: 100% 0%;   /* 오른쪽 밖에서 시작 */
+  }
+  100% { 
+    background-position: 0% 0%;     /* 화면 전체를 채우며 종료 */
+  }
+}
+
+.hero {
+  position: relative;  /* z-index가 적용되도록 position 추가 */
+  z-index: 1;  /* 배경 레이어(z-index: 0) 위에 표시 */
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.hero-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: #2D2D2D;
+  letter-spacing: -0.5px;
+}
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  font-weight: 300;
+  color: #666;
+  margin-bottom: 3rem;
+}
+
+/* 간결한 게임 버튼 */
+.game-buttons {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.game-button {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+
+/* 버튼 확대 애니메이션 */
+.game-button.expanding {
+  position: fixed;
+  z-index: 9999;
+  animation: expandButton 0.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes expandButton {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(
+      calc(50vw - 50% - var(--button-x)),
+      calc(50vh - 50% - var(--button-y))
+    ) scale(15);
+  }
+}
+
+/* 확대 중일 때 내부 콘텐츠 숨기기 */
+.game-button.expanding .icon-image,
+.game-button.expanding .text {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.btn-worldcup {
+  background: linear-gradient(135deg, #FFB3D9 0%, #FFC9E5 100%);
+}
+
+.btn-quiz {
+  background: linear-gradient(135deg, #D4BBFF 0%, #E5D9FF 100%);
+}
+
+.game-button:hover {
+  transform: translateY(-10px) scale(1.05);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.game-button .icon {
+  font-size: 3.5rem;
+  margin-bottom: 0.5rem;
+  transition: opacity 0.3s ease;
+}
+
+/* 이미지 아이콘용 스타일 */
+.game-button .icon-image {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+}
+
+.game-button .text {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: white;
+  transition: opacity 0.3s ease;
+}
+
+
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--confetti-color);
+  opacity: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.confetti:nth-child(4n+1) { --confetti-color: #FFD700; }
+.confetti:nth-child(4n+2) { --confetti-color: #FF69B4; }
+.confetti:nth-child(4n+3) { --confetti-color: #00CED1; }
+.confetti:nth-child(4n) { --confetti-color: #FF6347; }
+
+.btn-worldcup:hover .confetti {
+  animation: confettiBurst 1s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.02s);
+}
+
+@keyframes confettiBurst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) 
+               translate(
+                 calc((var(--i) - 10) * 15px),
+                 calc(-80px - (var(--i) * 5px))
+               )
+               rotate(calc(var(--i) * 36deg))
+               scale(0);
+  }
+}
+
+
+/* 스크롤 애니메이션 */
+.fade-in-section {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.fade-in-section.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 인기 콘텐츠는 바로 보이게 */
+.popular .fade-in-section {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 인기 콘텐츠 */
+.popular {
+  padding: 4rem 0;
+  background: white;
+}
+
+/* 기능 소개 */
+.features {
+  padding: 4rem 0;
+  background: #FAFAFA;
+}
+
+.section-title {
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 300;
+  margin-bottom: 3rem;
+  color: #2D2D2D;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+}
+
+.feature-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* 1. 트로피 카드 - 빵빠레 */
+.trophy-confetti-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mini-confetti {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background: var(--confetti-color);
+  opacity: 0;
+  border-radius: 50%;
+}
+
+.mini-confetti:nth-child(5n+1) { --confetti-color: #FFD700; }
+.mini-confetti:nth-child(5n+2) { --confetti-color: #FF69B4; }
+.mini-confetti:nth-child(5n+3) { --confetti-color: #00CED1; }
+.mini-confetti:nth-child(5n+4) { --confetti-color: #FF6347; }
+.mini-confetti:nth-child(5n) { --confetti-color: #9370DB; }
+
+.trophy-card:hover .mini-confetti {
+  animation: miniConfettiBurst 0.8s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.03s);
+}
+
+@keyframes miniConfettiBurst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+      calc(-50% + (var(--i) - 7.5) * 25px),
+      calc(-80px - var(--i) * 5px)
+    ) rotate(calc(var(--i) * 36deg));
+  }
+}
+
+/* 2. 차트 카드 - 위아래 움직임 */
+.chart-animation {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  height: auto;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+}
+
+.chart-bar {
+  opacity: 0;
+  font-size: 2rem;
+}
+
+.chart-card:hover .chart-bar {
+  animation: chartBounce 1.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.1s);
+  opacity: 0.6;
+}
+
+@keyframes chartBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.feature-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 10;
+}
+
+/* feature-icon 내부 이미지 스타일 */
+.feature-icon .icon-image {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+/* 트로피 아이콘 - 흔들림 */
+.trophy-card:hover .feature-icon {
+  animation: trophyShake 0.6s ease infinite;
+}
+
+@keyframes trophyShake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-15deg) scale(1.1); }
+  75% { transform: rotate(15deg) scale(1.1); }
+}
+
+/* 차트 아이콘 - 펄스 */
+.chart-card:hover .feature-icon {
+  animation: chartPulse 1s ease-in-out infinite;
+}
+
+@keyframes chartPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+/* 타이머 아이콘 - 호버 시 PNG에서 GIF로 전환 */
+.timer-card .feature-icon {
+  position: relative;
+  height: 60px;  /* 아이콘 높이 고정 */
+  margin-bottom: 1rem;  /* 하단 여백 - 다른 카드와 동일 */
+}
+
+.timer-card .timer-static,
+.timer-card .timer-animated {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60px;  /* 다른 카드와 동일한 크기 */
+  height: 60px;
+  object-fit: contain;
+}
+
+.timer-card .timer-static {
+  opacity: 1;
+}
+
+.timer-card .timer-animated {
+  opacity: 0;
+}
+
+.timer-card:hover .timer-static {
+  opacity: 0;
+}
+
+.timer-card:hover .timer-animated {
+  opacity: 1;
+}
+
+/* 반짝 아이콘 - 반짝임 */
+.sparkle-card:hover .feature-icon {
+  animation: sparkleGlow 1s ease-in-out infinite;
+}
+
+@keyframes sparkleGlow {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.3);
+    filter: brightness(1.5) drop-shadow(0 0 10px gold);
+  }
+}
+
+.feature-card h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #2D2D2D;
+}
+
+.feature-card p {
+  font-size: 0.95rem;
+  color: #666;
+  line-height: 1.6;
+}
+
+/* 인기 콘텐츠 */
+.popular {
+  position: relative;  /* z-index가 적용되도록 position 추가 */
+  z-index: 1;  /* 배경 레이어(z-index: 0) 위에 표시 */
+  padding: 4rem 0;
+}
+
+.content-section {
+  margin-bottom: 3rem;
+}
+
+.subsection-title {
+  font-size: 1.4rem;
+  font-weight: 400;
+  margin-bottom: 1.5rem;
+  color: #2D2D2D;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 섹션 제목 아이콘 */
+.subsection-title .section-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.content-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.4s ease;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.content-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 179, 217, 0.15) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.content-card:hover::before {
+  opacity: 1;
+}
+
+.content-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 8px 30px rgba(255, 179, 217, 0.2);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.card-header h4 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  color: #2D2D2D;
+}
+
+.play-count {
+  font-size: 0.9rem;
+  color: #999;
+}
+
+.card-desc {
+  color: #666;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 2rem;
+  }
+  
+  .hero-subtitle {
+    font-size: 1rem;
+  }
+  
+  .game-button {
+    width: 160px;
+    height: 160px;
+  }
+  
+  .game-button .icon {
+    font-size: 3rem;
+  }
+  
+  .game-button .text {
+    font-size: 1rem;
+  }
+}
+</style>
